@@ -1,5 +1,6 @@
 import type { Model, SortOrder } from 'mongoose';
 import type { Paginated } from '@rockfort/shared';
+import { serializeList } from './serialize';
 
 type Filter = Record<string, unknown>;
 
@@ -64,7 +65,7 @@ export async function paginate<T>(
   ]);
 
   return {
-    data,
+    data: serializeList(data as Record<string, unknown>[]) as T[],
     page,
     limit,
     total,

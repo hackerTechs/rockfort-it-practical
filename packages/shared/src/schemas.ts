@@ -164,6 +164,12 @@ export const createInvoiceSchema = z.object({
   description: z.string().trim().max(1000).default(''),
 });
 
+export const submitProgressSchema = z.object({
+  projectId: objectId,
+  note: z.string().trim().min(1).max(2000),
+  percent: z.number().min(0).max(100).optional(),
+});
+
 // ---- Expenses ----
 export const createExpenseSchema = z.object({
   projectId: objectId,
@@ -187,3 +193,7 @@ export type MoveTaskInput = z.infer<typeof moveTaskSchema>;
 export type CreateMaterialInput = z.infer<typeof createMaterialSchema>;
 export type CreateMaterialRequestInput = z.infer<typeof createMaterialRequestSchema>;
 export type ApprovalDecisionInput = z.infer<typeof approvalDecisionSchema>;
+export type CreateContractorInput = z.infer<typeof createContractorSchema>;
+export type CreateInvoiceInput = z.infer<typeof createInvoiceSchema>;
+export type CreateExpenseInput = z.infer<typeof createExpenseSchema>;
+export type CreateUserInput = z.infer<typeof createUserSchema>;
