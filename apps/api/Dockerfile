@@ -31,6 +31,10 @@ COPY --from=build /app/packages/shared/dist packages/shared/dist
 COPY --from=build /app/packages/shared/package.json packages/shared/package.json
 COPY --from=build /app/apps/api/dist apps/api/dist
 COPY --from=build /app/apps/api/package.json apps/api/package.json
+# Some runtime deps (e.g. mongoose and its nested packages) are installed under
+# the api workspace rather than hoisted to the root node_modules, so copy the
+# workspace's own node_modules too — otherwise they are missing at runtime.
+COPY --from=build /app/apps/api/node_modules apps/api/node_modules
 
 RUN mkdir -p /app/uploads && chown -R app:app /app/uploads
 USER app

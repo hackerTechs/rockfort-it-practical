@@ -5,7 +5,14 @@
     "moduleResolution": "Node",
     "outDir": "dist",
     "rootDir": "src",
-    "composite": true
+    "composite": true,
+    // Keep the incremental build cache inside dist so it is always consistent
+    // with the emitted output: removing dist removes the cache, and both are
+    // excluded by the same `dist` rule in .gitignore/.dockerignore. (By default
+    // a composite project writes tsconfig.tsbuildinfo next to tsconfig.json,
+    // which would travel into the Docker image while dist is excluded — making
+    // tsc think output is current and skip emitting declarations.)
+    "tsBuildInfoFile": "dist/tsconfig.tsbuildinfo"
   },
   "include": ["src/**/*.ts"]
 }
