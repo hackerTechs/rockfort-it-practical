@@ -1,0 +1,35 @@
+{
+  "name": "rockfort-construction-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Multi-tenant Construction Site & Contractor Management Platform (MERN + TypeScript)",
+  "license": "MIT",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "npm run build -w @rockfort/shared && npm run build -w @rockfort/api && npm run build -w @rockfort/web",
+    "dev": "npm run build -w @rockfort/shared && concurrently -n api,web -c blue,magenta \"npm run dev -w @rockfort/api\" \"npm run dev -w @rockfort/web\"",
+    "test:api": "npm run test -w @rockfort/api",
+    "dev:api": "npm run dev -w @rockfort/api",
+    "dev:web": "npm run dev -w @rockfort/web",
+    "seed": "npm run seed -w @rockfort/api",
+    "test": "npm run test -w @rockfort/api",
+    "lint": "eslint . --ext .ts,.tsx",
+    "typecheck": "npm run build -w @rockfort/shared && npm run typecheck -w @rockfort/api && npm run typecheck -w @rockfort/web",
+    "format": "prettier --write \"**/*.{ts,tsx,json,md}\""
+  },
+  "devDependencies": {
+    "@typescript-eslint/eslint-plugin": "^8.18.0",
+    "@typescript-eslint/parser": "^8.18.0",
+    "concurrently": "^9.1.0",
+    "eslint": "^8.57.1",
+    "eslint-config-prettier": "^9.1.0",
+    "prettier": "^3.4.2",
+    "typescript": "^5.7.2"
+  }
+}
