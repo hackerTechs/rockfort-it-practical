@@ -1,0 +1,93 @@
+services:
+  mongo:
+    image: mongo:8.0
+    container_name: rockfort-mongo
+    # Single-node replica set — required for multi-document transactions used by
+    # the inventory/material-request flow. The healthcheck initiates the set once.
+    command: ['--replSet', 'rs0', '--bind_ip_all']
+    ports:
+      # Host 27018 → container 27017 to avoid clashing with a local mongod.
+      - '27018:27017'
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: >
+        mongosh --quiet --eval "
+          try { rs.status().ok }
+          catch (e) { rs.initiate({_id:'rs0',members:[{_id:0,host:'mongo:27017'}]}).ok }
+        "
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 20s
+
+  redis:
+    image: redis:7-alpine
+    container_name: rockfort-redis
+    ports:
+      - '6380:6379'
+    command: ['redis-server', '--save', '', '--appendonly', 'no']
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    container_name: rockfort-api
+    environment:
+      NODE_ENV: production
+      API_PORT: 4000
+      MONGO_URI: mongodb://mongo:27017/rockfort?replicaSet=rs0&directConnection=true
+      MONGO_DB_NAME: rockfort
+      REDIS_URL: redis://redis:6379
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-dev-access-secret-change-me}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-dev-refresh-secret-change-me}
+      WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:5173}
+      SEED_PASSWORD: ${SEED_PASSWORD:-Password123!}
+    ports:
+      - '4000:4000'
+    volumes:
+      - uploads:/app/uploads
+    depends_on:
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        # Baked into the static build; point the browser at the host-published API.
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:4000}
+        VITE_SOCKET_URL: ${VITE_SOCKET_URL:-http://localhost:4000}
+    container_name: rockfort-web
+    ports:
+      - '5173:80'
+    depends_on:
+      - api
+
+  # One-shot seeder: `docker compose --profile tools run --rm seed`
+  seed:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    profiles: ['tools']
+    environment:
+      NODE_ENV: development
+      MONGO_URI: mongodb://mongo:27017/rockfort?replicaSet=rs0&directConnection=true
+      MONGO_DB_NAME: rockfort
+      SEED_PASSWORD: ${SEED_PASSWORD:-Password123!}
+    command: ['node', 'apps/api/dist/db/seed/index.js']
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+volumes:
+  mongo_data:
+  uploads:
