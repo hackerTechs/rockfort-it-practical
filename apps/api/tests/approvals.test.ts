@@ -27,7 +27,7 @@ async function requestMaterial(qty = 30) {
 
 describe('Approval workflows', () => {
   it('reserves on request, then consumes stock on approval and records history', async () => {
-    const { pm, material, approval, qty } = await requestMaterial(30);
+    const { pm, material, approval } = await requestMaterial(30);
 
     // Reserved up front
     let mat = await MaterialModel.findById(material.id).lean();

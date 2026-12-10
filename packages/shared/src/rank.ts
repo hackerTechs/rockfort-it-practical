@@ -30,7 +30,7 @@ export function rankBetween(before: string | null, after: string | null): string
 
   let rank = '';
   let i = 0;
-  while (true) {
+  for (;;) {
     const loCode = i < lo.length ? lo.charCodeAt(i) : MIN_CHAR - 1;
     const hiCode = i < hi.length ? hi.charCodeAt(i) : MAX_CHAR + 1;
 
