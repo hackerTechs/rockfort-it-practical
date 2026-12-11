@@ -25,6 +25,19 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 
+/**
+ * The `/materials/requests/all` endpoint populates `materialId` with the full
+ * material document, so at runtime it is an object, not the id string the DTO
+ * type suggests. Resolve a display name from either shape.
+ */
+function materialName(ref: unknown): string {
+  if (ref && typeof ref === 'object') {
+    const m = ref as { name?: string; sku?: string };
+    return m.name ?? m.sku ?? 'Material';
+  }
+  return typeof ref === 'string' ? `#${ref.slice(-6)}` : 'Material';
+}
+
 const REQUEST_VARIANT: Record<string, 'secondary' | 'success' | 'destructive' | 'default' | 'warning'> = {
   PENDING: 'warning',
   APPROVED: 'success',
@@ -137,7 +150,8 @@ export function MaterialsPage() {
               {requests?.data.map((r) => (
                 <li key={r.id} className="flex items-center justify-between gap-3 px-5 py-3 text-sm">
                   <span className="text-muted-foreground">
-                    Qty <span className="font-medium text-foreground">{r.quantity}</span> · material {r.materialId.slice(-6)}
+                    Qty <span className="font-medium text-foreground">{r.quantity}</span> ·{' '}
+                    <span className="text-foreground">{materialName(r.materialId)}</span>
                   </span>
                   <Badge variant={REQUEST_VARIANT[r.status]}>{r.status}</Badge>
                 </li>
